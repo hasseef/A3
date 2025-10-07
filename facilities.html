@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة المرافق — حصيف</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=2700"></head><body>
+<header class="header"><div class="container wrap"><div class="brand"><img src="./assets/hasseef.png" style="width:70px;height:70px"><div><div style="font-weight:900">منصة حصيف</div><div class="subline">إدارة المرافق</div></div></div></div></header>
+<main class="container" style="padding:18px 0">
+<section class="card">
+  <div class="section-title">نشر مرفق للسوق</div>
+  <form id="facForm" class="card">
+    <div class="grid2">
+      <div><label>اسم المرفق</label><input name="الاسم" required></div>
+      <div><label>المنطقة</label><input name="المنطقة" required></div>
+      <div><label>السعة</label><input type="number" name="السعة"></div>
+      <div><label>السعر (اختياري)</label><input type="number" name="السعر"></div>
+      <div style="grid-column:1/-1"><label>صور (روابط مفصولة بفواصل)</label><input name="صور"></div>
+      <div style="grid-column:1/-1"><label>وصف</label><textarea name="الوصف" rows="2"></textarea></div>
+    </div>
+    <div class="toolbar"><button class="btn btn-primary" type="submit">نشر للسوق</button></div>
+  </form>
+  <section class="card" style="margin-top:10px"><div class="section-title">سجل المرافق</div><div id="facList"></div></section>
+  <section class="card" style="margin-top:10px"><div class="section-title">طلبات الحجز الواردة</div><div id="reqList"></div></section>
+</section>
+</main><footer class="footer">© Hasseef</footer>
+<script>
+const $=s=>document.querySelector(s); const L=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+$('#facForm').addEventListener('submit',e=>{
+  e.preventDefault(); const d={id:Date.now()}; new FormData(e.target).forEach((v,k)=>d[k]=v);
+  const imgs=(d['صور']||'').split(',').map(s=>s.trim()).filter(Boolean); if(imgs.length==0) imgs.push('./assets/img/facility_1.svg'); d['صور']=imgs;
+  const all=L('hs_facilities_pub')||[]; all.push(d); L('hs_facilities_pub',all); render();
+  alert('تم النشر في سوق المرافق');
+});
+function render(){
+  const rows=(L('hs_facilities_pub')||[]).reverse();
+  document.getElementById('facList').innerHTML = rows.length? `<table class="table"><thead><tr><th>الاسم</th><th>المنطقة</th><th>السعة</th><th>السعر</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x['الاسم']}</td><td>${x['المنطقة']}</td><td>${x['السعة']||'-'}</td><td>${x['السعر']||'-'}</td></tr>`).join('')}</tbody></table>`:'لا توجد مرافق بعد.';
+  const req=(L('hs_facility_requests')||[]).reverse();
+  document.getElementById('reqList').innerHTML = req.length? `<table class="table"><thead><tr><th>الجهة</th><th>التاريخ</th><th>الحضور</th><th>الوصف</th></tr></thead><tbody>${req.map(r=>`<tr><td>${r['الجهة']}</td><td>${r['التاريخ']}</td><td>${r['الحضور']}</td><td>${r['الوصف']||'-'}</td></tr>`).join('')}</tbody></table>`:'لا توجد طلبات بعد.';
+}
+render();
+</script></body></html>

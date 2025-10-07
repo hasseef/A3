@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سوق المرافق — حصيف</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=2700">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head><body>
+<header class="header"><div class="container wrap"><div class="brand"><img src="./assets/hasseef.png" style="width:70px;height:70px"><div><div style="font-weight:900">منصة حصيف</div><div class="subline">سوق المرافق</div></div></div></div></header>
+<main class="container" style="padding:18px 0">
+<section class="card">
+  <div class="section-title">سوق المرافق (خريطة + بطاقات)</div>
+  <div class="table-tools"><input type="search" id="q" placeholder="ابحث باسم/منطقة/سعة"><button class="btn" id="csvBtn">CSV</button><button class="btn" id="xlsBtn">Excel</button><button class="btn" id="pdfBtn">طباعة PDF</button></div>
+  <div id="map" class="map" style="margin-bottom:10px"></div>
+  <div id="grid" class="grid4"></div>
+</section>
+</main><footer class="footer">© Hasseef</footer>
+<script>
+const Ls=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+const $=s=>document.querySelector(s);
+const all=Ls('hs_facilities_pub')||[];
+const map = L.map('map',{center:[23.8859,45.0792],zoom:5});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OSM'}).addTo(map);
+function placeMarkers(items){
+  if(window._layer){ map.removeLayer(window._layer); }
+  window._layer = L.layerGroup(items.map((x,i)=>{
+    const lat = x.lat || (24 + (i%5)); const lng = x.lng || (45 + (i%7));
+    return L.marker([lat,lng]).bindPopup(`${x['الاسم']} — ${x['المنطقة']||''}`);
+  })).addTo(map);
+}
+function card(x,i){
+  const pic=(x['صور']&&x['صور'][0])||'./assets/img/facility_1.svg';
+  return `<div class="card"><img src="${pic}" style="width:100%;height:160px;object-fit:cover;border-radius:12px;border:1px solid var(--line)">
+  <div style="font-weight:900;margin-top:8px">${x['الاسم']}</div>
+  <div class="feat">${x['المنطقة']||'—'} — سعة ${x['السعة']||'—'} ${x['السعر']? ' — '+x['السعر']+' ر.س':''}</div>
+  <div class="table-tools"><button class="btn btn-primary" onclick="location.href='./facility.html?id=${i}'">تفاصيل / طلب حجز</button></div></div>`;
+}
+function render(){
+  const q=($('#q').value||''); const items = all.filter(x => JSON.stringify(x).includes(q));
+  document.getElementById('grid').innerHTML = items.map(card).join('') || '<div class="card">لا توجد مرافق منشورة بعد.</div>';
+  placeMarkers(items);
+}
+$('#q').oninput=render;
+document.getElementById('csvBtn').onclick=()=>{const rows=(all).map(x=>[x['الاسم'],x['المنطقة'],x['السعة'],x['السعر']||'']);const csv=rows.map(r=>r.map(x=>`"${(x+'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='market.csv';a.click();};
+document.getElementById('xlsBtn').onclick=()=>{const rows=(all).map(x=>[x['الاسم'],x['المنطقة'],x['السعة'],x['السعر']||'']);const csv=rows.map(r=>r.map(x=>`"${(x+'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='market.xls';a.click();};
+document.getElementById('pdfBtn').onclick=()=>window.print();
+render();
+</script></body></html>

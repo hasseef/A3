@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>منصة حصيف — البوابة الوطنية للتكامل التنموي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=2700">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head><body>
+<header class="header">
+  <div class="container wrap">
+    <div class="brand">
+      <img src="./assets/hasseef.png" alt="حصيف" title="منصة حصيف">
+      <div><div style="font-weight:900">منصة حصيف</div><div class="subline">البوابة الوطنية للتكامل التنموي</div></div>
+    </div>
+    <div class="meta-logos">
+      <img src="./assets/vision.png" alt="رؤية 2030" title="رؤية 2030">
+      <img src="./assets/talbiya_initiative.png" alt="مبادرة تلبية" title="مبادرة تلبية">
+    </div>
+  </div>
+  <div class="container">
+    <nav class="nav">
+      <a class="btn" href="./index.html">الرئيسية</a>
+      <a class="btn" href="./subscription.html">الاشتراكات</a>
+      <a class="btn" href="./account.html?type=gov">الحسابات</a>
+      <a class="btn" href="./facilities.html">إدارة المرافق</a>
+      <a class="btn" href="./facility-market.html">سوق المرافق</a>
+      <a class="btn" href="./consult.html">الاستشارات</a>
+      <a class="btn" href="./tickets.html">الدعم الفني</a>
+      <span style="margin-inline-start:auto"></span>
+      <a class="btn btn-primary" href="./account.html">ابدأ الآن</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="card">
+      <div class="section-title">منصة وطنية للتكامل</div>
+      <p>نربط التحديات بالحلول والتمويل والتنفيذ و<span class="badge">قياس الأثر</span>، مع مواءمة متعددة المستويات مع <b>رؤية 2030</b>.</p>
+      <div class="kpis">
+        <div class="kpi"><h3>مشاريع</h3><div id="k1" class="v">—</div></div>
+        <div class="kpi"><h3>التمويل (مليون)</h3><div id="k2" class="v">—</div></div>
+        <div class="kpi"><h3>فعاليات</h3><div id="k3" class="v">—</div></div>
+      </div>
+      <canvas id="kpiChart" class="chart" style="margin-top:14px; height:260px"></canvas>
+    </div>
+    <div class="hero-visual"><div class="dots"></div><div class="illus">التكامل • الشراكات • الأثر</div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="section-title">الشركاء الاستراتيجيون</div>
+    <div id="partners" class="logo-rail"></div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="section-title">الحسابات</div>
+    <div class="grid4">
+      <a class="account-card" href="./account.html?type=individual"><b>الأفراد</b><p style="color:#64748b">ميول/تطوع/استثمار/مبادرات</p></a>
+      <a class="account-card" href="./account.html?type=university"><b>الجامعات</b><p style="color:#64748b">تدريب تعاوني/حاضنات/أبحاث/تمويل</p></a>
+      <a class="account-card" href="./account.html?type=private"><b>القطاع الخاص</b><p style="color:#64748b">CSR/مرافق/متحدثين/دورات</p></a>
+      <a class="account-card" href="./account.html?type=nonprofit"><b>القطاع غير الربحي</b><p style="color:#64748b">مبادرات/تطوع/تمويل/مرافق</p></a>
+      <a class="account-card" href="./account.html?type=gov"><b>الجهات الحكومية</b><p style="color:#64748b">مختبر تحديات/مواءمة 2030/أداء</p></a>
+      <a class="account-card" href="./account.html?type=emirate"><b>الإمارة</b><p style="color:#64748b">اعتماد رعاية الأمير/المسح الأمني</p></a>
+      <a class="account-card" href="./account.html?type=donor"><b>الجهات المانحة</b><p style="color:#64748b">معايير منح/مطابقة فرص/لوحات متابعة</p></a>
+      <a class="account-card" href="./facility-market.html"><b>سوق المرافق</b><p style="color:#64748b">استعرض المرافق واطلب حجز</p></a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <div class="section-title">أنشطة المنصة حسب المناطق</div>
+    <div id="map" class="map"></div>
+  </section>
+</main>
+
+<footer class="footer">© Hasseef — جميع الحقوق محفوظة</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+async function loadJSON(p){const r=await fetch(p+'?v=2700'); return r.json()}
+document.addEventListener('DOMContentLoaded', async ()=>{
+  const d = await loadJSON('./assets/demo.json');
+  $('#k1').textContent = d.kpis.projects;
+  $('#k2').textContent = d.kpis.funding;
+  $('#k3').textContent = d.kpis.events;
+  $('#partners').innerHTML = (d.partners||[]).map(p=>`<img src="./assets/partners/${p}.svg" alt="${p}">`).join('');
+
+  new Chart(document.getElementById('kpiChart').getContext('2d'),{type:'line',data:{labels:['ينا','فبر','مار','أبر','ماي','يون'],datasets:[
+    {label:'مبادرات',data:[5,7,12,9,14,16],tension:.35,borderWidth:3,borderColor:'#5AA044',fill:false},
+    {label:'تمويل (مليون)',data:[1.2,1.6,2.4,2.1,3.1,4.0],tension:.35,borderWidth:3,borderColor:'#F8BE43',fill:false}
+  ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{grid:{color:'#eef2f7'}}}}});
+
+  const map = L.map('map',{center:[23.8859,45.0792],zoom:5});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OSM'}).addTo(map);
+  [{name:'الرياض — مشاريع',lat:24.7136,lng:46.6753},{name:'جدة — فعاليات',lat:21.4858,lng:39.1925},{name:'الدمام — تمويل',lat:26.4207,lng:50.0888}]
+    .forEach(mk=>L.marker([mk.lat,mk.lng]).addTo(map).bindPopup(mk.name));
+});
+</script>
+</body></html>

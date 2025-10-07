@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الحساب — حصيف</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=2700"></head><body>
+<header class="header"><div class="container wrap"><div class="brand"><img src="./assets/hasseef.png" style="width:70px;height:70px"><div><div style="font-weight:900">منصة حصيف</div><div class="subline">إدارة الحساب</div></div></div></div></header>
+<main class="container" style="padding:18px 0">
+<section class="card" id="view"></section>
+</main><footer class="footer">© Hasseef</footer>
+<script>
+const $=s=>document.querySelector(s); async function loadJSON(p){const r=await fetch(p+'?v=2700'); return r.json()}
+const type=(new URLSearchParams(location.search)).get('type')||'gov'; const L=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+function section(title,body){return `<section class="card"><div class="section-title">${title}</div>${body}</section>`}
+async function gov(){
+  const subs=await loadJSON('./assets/data/vision_sub.json'); const details=await loadJSON('./assets/data/vision_detail.json');
+  $('#view').innerHTML = section('مواءمة 2030 (حكومي)', `<form id="alForm" class="card">
+    <div class="grid2">
+      <div><label>اسم المشروع/المبادرة</label><input name="الاسم" required></div>
+      <div><label>استراتيجي (6)</label><select name="استراتيجي"><option>تمكين القدرات البشرية</option><option>تنويع الاقتصاد</option><option>جودة الحياة</option><option>الاستدامة</option><option>تمكين غير الربحي</option><option>حوكمة فعالة</option></select></div>
+      <div><label>فرعي (27)</label><select name="فرعية">${subs.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div>
+      <div><label>تفصيلي (96)</label><select name="تفصيلية">${details.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+      <div><label>المؤشر</label><input name="المؤشر"></div>
+      <div><label>الأساس</label><input type="number" name="الأساس"></div>
+      <div><label>المستهدف</label><input type="number" name="المستهدف"></div>
+      <div><label>الأفق</label><input name="الأفق"></div>
+    </div>
+    <div class="toolbar"><button class="btn btn-primary" type="submit">حفظ</button><button class="btn" type="button" onclick="window.print()">طباعة PDF</button></div>
+  </form>
+  <div id="alList" class="card"></div>`);
+  const key='hs_gov_alignment_v27';
+  $('#alForm').addEventListener('submit',e=>{e.preventDefault();const d={id:Date.now()};new FormData(e.target).forEach((v,k)=>d[k]=v);const all=L(key)||[];all.push(d);L(key,all);render();});
+  function render(){const rows=(L(key)||[]).reverse();
+    const html= rows.map(x=>`<tr><td>${x['الاسم']}</td><td>${x['استراتيجي']}</td><td>${x['فرعية']} → ${x['تفصيلية']}</td><td>${x['المؤشر']||'-'}</td><td>${x['المستهدف']||'-'}</td></tr>`).join('');
+    $('#alList').innerHTML = `<table class="table"><thead><tr><th>الاسم</th><th>استراتيجي</th><th>فرعي/تفصيلي</th><th>المؤشر</th><th>المستهدف</th></tr></thead><tbody>${html}</tbody></table>`;
+  } render();
+}
+function individual(){
+  $('#view').innerHTML = section('فحص الميول والرغبات (أفراد)', `<form id="assess" class="card">
+    <div class="grid2">
+      <div><label>أُفضّل الأعمال: (تقنية / اجتماعية / إدارية)</label><input name="domain" required></div>
+      <div><label>المهارة الأقوى</label><input name="skill" required></div>
+      <div style="grid-column:1/-1"><label>وصف مختصر لتجاربك</label><textarea name="desc" rows="3"></textarea></div>
+    </div>
+    <div class="toolbar"><button class="btn btn-primary" type="submit">تحليل</button></div>
+  </form><div id="assessResult" class="card"></div>`);
+  $('#assess').addEventListener('submit',e=>{
+    e.preventDefault(); const fd=new FormData(e.target); const dom=(fd.get('domain')||'').toLowerCase();
+    let tracks=[]; if(dom.includes('تقن')) tracks=['التطوير','البيانات','الذكاء الاصطناعي'];
+    else if(dom.includes('اجتماع')) tracks=['المبادرات المجتمعية','التطوع المتخصص','التمكين'];
+    else tracks=['الإدارة التشغيلية','إدارة المشاريع','الحوكمة'];
+    $('#assessResult').innerHTML = `<b>مؤشر مبدئي:</b> مناسب لمسارات: ${tracks.join('، ')}<br><span class="feat">ستُفعّل لاحقًا نماذج أعمق وربط مباشر بفرص التدريب/التطوع/الاستثمار.</span>`;
+  });
+}
+function privateSector(){
+  $('#view').innerHTML = section('لوحة المدرب — إدارة الدورات', `<form id="course" class="card">
+      <div class="grid2">
+        <div><label>عنوان الدورة</label><input name="title" required></div>
+        <div><label>السعر (ر.س)</label><input type="number" name="price"></div>
+        <div><label>المقاعد</label><input type="number" name="seats"></div>
+        <div><label>التاريخ</label><input type="date" name="date"></div>
+        <div style="grid-column:1/-1"><label>وصف</label><textarea name="desc" rows="2"></textarea></div>
+      </div>
+      <div class="toolbar"><button class="btn btn-primary" type="submit">نشر</button></div>
+    </form><div id="courses" class="card"></div>`)
+    + section('لوحة المتحدث — الطلبات الواردة', `<div id="spkList" class="card feat">لا توجد طلبات بعد.</div>`);
+  const L=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+  const $=s=>document.querySelector(s);
+  $('#course').addEventListener('submit',e=>{
+    e.preventDefault(); const d={id:Date.now()}; new FormData(e.target).forEach((v,k)=>d[k]=v);
+    const all=L('hs_courses')||[]; all.push(d); L('hs_courses',all); drawCourses();
+  });
+  function drawCourses(){
+    const rows=(L('hs_courses')||[]).reverse();
+    $('#courses').innerHTML = rows.length? `<table class="table"><thead><tr><th>العنوان</th><th>التاريخ</th><th>السعر</th><th>المقاعد</th></tr></thead>
+    <tbody>${rows.map(x=>`<tr><td>${x.title}</td><td>${x.date||'-'}</td><td>${x.price||'-'}</td><td>${x.seats||'-'}</td></tr>`).join('')}</tbody></table>`:'لا توجد دورات بعد.';
+  } drawCourses();
+}
+if(type==='gov') gov();
+else if(type==='individual') individual();
+else if(type==='private') privateSector();
+else { document.querySelector('#view').innerHTML = section('الحساب','سيتم تخصيص هذا الحساب لاحقًا حسب التحليل (خدمات، مؤشرات، نماذج).'); }
+</script>
+</body></html>

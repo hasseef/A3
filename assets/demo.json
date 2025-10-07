@@ -1,0 +1,20 @@
+{
+  "kpis": {
+    "projects": 212,
+    "funding": "52.3M",
+    "events": 176,
+    "partners": 28
+  },
+  "partners": [
+    "sdb",
+    "monshaat",
+    "ncnp",
+    "hrsd",
+    "mc",
+    "mep",
+    "rdia",
+    "ndf",
+    "asda",
+    "adaa"
+  ]
+}

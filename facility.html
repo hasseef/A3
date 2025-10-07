@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تفاصيل المرفق — حصيف</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/style.css?v=2700"></head><body>
+<header class="header"><div class="container wrap"><div class="brand"><img src="./assets/hasseef.png" style="width:70px;height:70px"><div><div style="font-weight:900">منصة حصيف</div><div class="subline">تفاصيل المرفق</div></div></div></div></header>
+<main class="container" style="padding:18px 0">
+<section class="card" id="view"></section>
+</main><footer class="footer">© Hasseef</footer>
+<script>
+const $=s=>document.querySelector(s); const Ls=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+const all=Ls('hs_facilities_pub')||[]; const id=parseInt((new URLSearchParams(location.search)).get('id')||'-1'); const x=all[id];
+if(!x){ document.getElementById('view').innerHTML='<div class="card">المرفق غير موجود.</div>'; } else {
+  document.getElementById('view').innerHTML = `<div class="section-title">${x['الاسم']}</div>
+  <div class="grid2">
+    <div><img src="${(x['صور']&&x['صور'][0])||'./assets/img/facility_1.svg'}" style="width:100%;border-radius:12px;border:1px solid var(--line)"><p class="feat">المنطقة: ${x['المنطقة']||'—'} — السعة: ${x['السعة']||'—'} — السعر: ${x['السعر']||'—'}</p></div>
+    <form id="req" class="card">
+      <div class="grid2">
+        <div><label>الجهة الطالبة</label><input name="الجهة" required></div>
+        <div><label>التاريخ</label><input name="التاريخ" type="date" required></div>
+        <div><label>عدد الحضور</label><input name="الحضور" type="number" required></div>
+        <div style="grid-column:1/-1"><label>وصف الفعالية</label><textarea name="الوصف" rows="3"></textarea></div>
+      </div>
+      <div class="toolbar"><button class="btn btn-primary" type="submit">إرسال طلب</button></div>
+    </form>
+  </div>`;
+  document.getElementById('req').addEventListener('submit', e=>{
+    e.preventDefault(); const d={id:Date.now(), facility:id}; new FormData(e.target).forEach((v,k)=>d[k]=v);
+    const key='hs_facility_requests'; const allReq=Ls(key)||[]; allReq.push(d); Ls(key,allReq); alert('تم إرسال الطلب، ووصل لصاحب المرفق.');
+    location.href='./facility-market.html';
+  });
+}
+</script></body></html>
